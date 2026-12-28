@@ -309,13 +309,15 @@
     }
 
     initAmbientSparks() {
-      this.ambientSparks = Array.from({ length: 45 }, () => ({
+      this.ambientSparks = Array.from({ length: 65 }, () => ({
         x: Math.random() * this.width,
         y: Math.random() * this.height,
-        vy: -lerp(14, 42, Math.random()),
-        vx: lerp(-10, 10, Math.random()),
-        size: lerp(1, 2.6, Math.random()),
-        alpha: lerp(0.15, 0.55, Math.random()),
+        vy: -lerp(18, 56, Math.random()),
+        vx: lerp(-12, 12, Math.random()),
+        swayPhase: Math.random() * Math.PI * 2,
+        size: lerp(1.1, 3.2, Math.random()),
+        alpha: lerp(0.18, 0.68, Math.random()),
+        isGold: Math.random() > 0.45,
       }));
     }
 
@@ -643,9 +645,10 @@
     }
 
     update(dt) {
-      // Ambient sparks always animate for atmospheric backdrop
+      // Ambient sparks always animate for atmospheric furnace backdrop
       for (const s of this.ambientSparks) {
-        s.x += s.vx * dt;
+        s.swayPhase += dt * 2.2;
+        s.x += (s.vx + Math.sin(s.swayPhase) * 14) * dt;
         s.y += s.vy * dt;
         if (s.y < -10) {
           s.y = this.height + 10;
@@ -748,23 +751,39 @@
         ctx.translate(sx, sy);
       }
 
-      // Forge chamber radial background
+      // Dark brown & obsidian furnace chamber backdrop
       const bg = ctx.createRadialGradient(
         this.width * 0.5,
-        this.height * 0.55,
-        40,
+        this.height * 0.62,
+        30,
         this.width * 0.5,
         this.height * 0.5,
-        Math.max(this.width, this.height) * 0.75
+        Math.max(this.width, this.height) * 0.78
       );
-      bg.addColorStop(0, "#24110b");
-      bg.addColorStop(0.55, "#120907");
-      bg.addColorStop(1, "#070403");
+      bg.addColorStop(0, "#2f1508");
+      bg.addColorStop(0.42, "#190b05");
+      bg.addColorStop(0.78, "#0c0603");
+      bg.addColorStop(1, "#040201");
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, this.width, this.height);
 
-      // Subtle industrial grid lines
-      ctx.strokeStyle = "rgba(255, 140, 60, 0.04)";
+      // Molten hearth glow rising from the bottom of the furnace
+      const hearthGlow = ctx.createRadialGradient(
+        this.width * 0.5,
+        this.height * 1.04,
+        10,
+        this.width * 0.5,
+        this.height * 0.98,
+        Math.max(this.width * 0.62, 340)
+      );
+      hearthGlow.addColorStop(0, "rgba(255, 118, 28, 0.32)");
+      hearthGlow.addColorStop(0.45, "rgba(185, 58, 12, 0.14)");
+      hearthGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = hearthGlow;
+      ctx.fillRect(0, 0, this.width, this.height);
+
+      // Subtle forged-iron grid lines
+      ctx.strokeStyle = "rgba(255, 145, 55, 0.045)";
       ctx.lineWidth = 1;
       const gridSize = 64;
       ctx.beginPath();
@@ -778,9 +797,11 @@
       }
       ctx.stroke();
 
-      // Ambient rising sparks
+      // Ambient rising furnace sparks (gold & glowing orange)
       for (const s of this.ambientSparks) {
-        ctx.fillStyle = `rgba(255, 155, 70, ${s.alpha})`;
+        ctx.fillStyle = s.isGold
+          ? `rgba(255, 212, 105, ${s.alpha})`
+          : `rgba(255, 122, 35, ${s.alpha})`;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
         ctx.fill();
