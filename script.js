@@ -9,10 +9,10 @@
   const HIGH_SCORE_KEY = "ember_pyrometer_high_score_v1";
 
   const SHIFTS = [
-    { name: "ANNEALING", minScore: 0, spawnInterval: 2.35, maxEmbers: 5, speedMult: 1.0 },
-    { name: "SMELTING", minScore: 1200, spawnInterval: 1.95, maxEmbers: 6, speedMult: 1.18 },
-    { name: "CRUCIBLE", minScore: 3000, spawnInterval: 1.6, maxEmbers: 8, speedMult: 1.35 },
-    { name: "WHITE-HOT CORE", minScore: 5500, spawnInterval: 1.3, maxEmbers: 10, speedMult: 1.55 },
+    { name: "ANNEALING", levelTitle: "ANNEALING HEARTH", minScore: 0, spawnInterval: 2.35, maxEmbers: 5, speedMult: 1.0 },
+    { name: "SMELTING", levelTitle: "SMELTING CRUCIBLE", minScore: 1200, spawnInterval: 1.95, maxEmbers: 6, speedMult: 1.18 },
+    { name: "CRUCIBLE", levelTitle: "BESSEMER FORGE", minScore: 3000, spawnInterval: 1.6, maxEmbers: 8, speedMult: 1.35 },
+    { name: "WHITE-HOT CORE", levelTitle: "WHITE-HOT CORE", minScore: 5500, spawnInterval: 1.3, maxEmbers: 10, speedMult: 1.55 },
   ];
 
   function clamp(val, min, max) {
@@ -247,6 +247,7 @@
       this.elCombo = document.getElementById("hud-combo");
       this.elBest = document.getElementById("hud-best");
       this.elShift = document.getElementById("hud-shift");
+      this.elLevelName = document.getElementById("hud-level-name");
       this.elStabilityBar = document.getElementById("hud-stability-bar");
       this.elFilamentTemp = document.getElementById("hud-filament-temp");
       this.elSpectrumTrack = document.getElementById("spectrum-track");
@@ -629,6 +630,9 @@
 
       const shift = SHIFTS[this.shiftIndex];
       this.elShift.textContent = `SHIFT ${this.shiftIndex + 1} · ${shift.name}`;
+      if (this.elLevelName) {
+        this.elLevelName.textContent = `LEVEL ${this.shiftIndex + 1} · ${shift.levelTitle}`;
+      }
       this.elStabilityBar.style.width = `${clamp(this.stability, 0, 100)}%`;
 
       this.elFilamentTemp.textContent = `${Math.round(this.filamentTemp)}°C`;

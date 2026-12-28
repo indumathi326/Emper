@@ -10,20 +10,31 @@
   <div id="game-container">
     <canvas id="game-canvas" aria-label="Ember Pyrometer Forge Canvas"></canvas>
 
-    <!-- Top Telemetry HUD -->
+    <!-- Top Blacksmith Forge Header & Telemetry HUD -->
     <header id="hud-top" class="hud hidden">
-      <div class="hud-group">
-        <div class="hud-card">
-          <span class="hud-label">SCORE</span>
-          <span id="hud-score" class="hud-value">0</span>
+      <div class="hud-brand">
+        <div class="fire-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="fire-svg">
+            <defs>
+              <linearGradient id="flame-outer" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#c9320a" />
+                <stop offset="55%" stop-color="#ff7b1c" />
+                <stop offset="100%" stop-color="#ffd25a" />
+              </linearGradient>
+              <linearGradient id="flame-inner" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#ff9924" />
+                <stop offset="100%" stop-color="#fff6c7" />
+              </linearGradient>
+            </defs>
+            <path class="flame-tongue-outer" d="M32 6 C38 18, 50 25, 48 40 C47 50, 40 57, 32 57 C24 57, 17 50, 16 40 C14 27, 24 20, 27 12 C28 16, 30 17, 32 6 Z" fill="url(#flame-outer)" />
+            <path class="flame-tongue-inner" d="M32 22 C36 30, 42 35, 40 44 C39 50, 36 54, 32 54 C28 54, 25 50, 24 44 C23 36, 28 31, 32 22 Z" fill="url(#flame-inner)" />
+            <circle class="flame-spark" cx="32" cy="10" r="2.2" fill="#ffe89c" />
+          </svg>
         </div>
-        <div class="hud-card">
-          <span class="hud-label">COMBO</span>
-          <span id="hud-combo" class="hud-value accent">x1</span>
-        </div>
-        <div class="hud-card hide-mobile">
-          <span class="hud-label">BEST</span>
-          <span id="hud-best" class="hud-value">0</span>
+        <div class="brand-titles">
+          <div class="brand-eyebrow">⚒ MASTER SMITH'S THERMAL FORGE</div>
+          <div class="brand-title">EMBER PYROMETER</div>
+          <div class="brand-level" id="hud-level-name">LEVEL 1 · ANNEALING HEARTH</div>
         </div>
       </div>
 
@@ -37,9 +48,23 @@
         </div>
       </div>
 
-      <div class="hud-group hud-actions">
-        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
-        <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">⏸</button>
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">COMBO</span>
+          <span id="hud-combo" class="hud-value accent">x1</span>
+        </div>
+        <div class="hud-card hide-mobile">
+          <span class="hud-label">BEST</span>
+          <span id="hud-best" class="hud-value">0</span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">⏸</button>
+        </div>
       </div>
     </header>
 
