@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ember Pyrometer — 2D Thermal Forge Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" aria-label="Ember Pyrometer Forge Canvas"></canvas>
+
+    <!-- Top Telemetry HUD -->
+    <header id="hud-top" class="hud hidden">
+      <div class="hud-group">
+        <div class="hud-card">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">COMBO</span>
+          <span id="hud-combo" class="hud-value accent">x1</span>
+        </div>
+        <div class="hud-card hide-mobile">
+          <span class="hud-label">BEST</span>
+          <span id="hud-best" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="shift-badge" id="hud-shift">SHIFT 1 · ANNEALING</div>
+        <div class="stability-wrap">
+          <span class="hud-label">CHAMBER STABILITY</span>
+          <div class="stability-bar-bg">
+            <div id="hud-stability-bar" class="stability-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-group hud-actions">
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">⏸</button>
+      </div>
+    </header>
+
+    <!-- Bottom Pyrometer Filament Calibration Bar -->
+    <footer id="hud-bottom" class="hud hidden">
+      <div class="pyrometer-panel">
+        <div class="pyro-readout">
+          <span class="hud-label">FILAMENT TEMP</span>
+          <span id="hud-filament-temp" class="hud-value mono">950°C</span>
+        </div>
+
+        <div class="spectrum-wrap">
+          <button id="btn-temp-down" class="tune-btn" aria-label="Decrease Filament Temperature">−</button>
+          <div class="spectrum-track" id="spectrum-track" title="Click or drag to tune filament temperature">
+            <div class="spectrum-gradient"></div>
+            <div id="spectrum-marker" class="spectrum-marker"></div>
+          </div>
+          <button id="btn-temp-up" class="tune-btn" aria-label="Increase Filament Temperature">+</button>
+        </div>
+
+        <div class="pyro-actions">
+          <button id="btn-vent" class="action-btn" title="Thermal Vent (Right-Click / F)">
+            VENT <span id="vent-cd" class="cd-tag">READY</span>
+          </button>
+        </div>
+      </div>
+      <div class="controls-hint">
+        <span>Move: Mouse / Touch / WASD</span>
+        <span>•</span>
+        <span>Tune Filament: Scroll / Q &amp; E / Slider</span>
+        <span>•</span>
+        <span>Lock &amp; Measure: Click / Space</span>
+      </div>
+    </footer>
+
+    <!-- Start Overlay -->
+    <section id="overlay-start" class="overlay active">
+      <div class="modal-card">
+        <div class="emblem">🔥</div>
+        <h1>EMBER PYROMETER</h1>
+        <p class="subtitle">Optical Thermal Calibration in the Deep Forge</p>
+
+        <div class="instructions-grid">
+          <div class="inst-item">
+            <div class="inst-icon">🎯</div>
+            <h3>1. Aim Reticle</h3>
+            <p>Track glowing embers drifting across the furnace chamber.</p>
+          </div>
+          <div class="inst-item">
+            <div class="inst-icon">🌡️</div>
+            <h3>2. Match Glow</h3>
+            <p>Scroll or use <strong>Q / E</strong> to tune your filament's color &amp; °C to match the ember.</p>
+          </div>
+          <div class="inst-item">
+            <div class="inst-icon">⚡</div>
+            <h3>3. Lock &amp; Stabilize</h3>
+            <p>Click or press <strong>Space</strong> to log the reading before embers overheat &amp; flare!</p>
+          </div>
+        </div>
+
+        <div class="tolerance-legend">
+          <span class="badge perfect">±20°C PERFECT (3×)</span>
+          <span class="badge good">±55°C CALIBRATED (1×)</span>
+          <span class="badge miss">&gt;55°C MISREAD</span>
+        </div>
+
+        <button id="btn-start" class="primary-btn">IGNITE FORGE</button>
+      </div>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="overlay-pause" class="overlay">
+      <div class="modal-card compact">
+        <h2>FORGE PAUSED</h2>
+        <p class="subtitle">Pyrometer calibration suspended</p>
+        <div class="modal-buttons">
+          <button id="btn-resume" class="primary-btn">RESUME</button>
+          <button id="btn-restart-pause" class="secondary-btn">RESTART</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="overlay-gameover" class="overlay">
+      <div class="modal-card">
+        <div class="emblem">💥</div>
+        <h2>CHAMBER OVERHEATED</h2>
+        <p class="subtitle" id="gameover-reason">Thermal containment lost in the forge.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">FINAL SCORE</span>
+            <span id="final-score" class="stat-value">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">HIGH SCORE</span>
+            <span id="final-best" class="stat-value accent">0</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">PEAK COMBO</span>
+            <span id="final-combo" class="stat-value">x1</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">PERFECT LOCKS</span>
+            <span id="final-perfects" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <button id="btn-restart" class="primary-btn">RE-IGNITE FORGE</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
